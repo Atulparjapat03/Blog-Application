@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Search, Filter, Sparkles, PlusCircle, AlertCircle } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Search, Filter, PlusCircle, AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { blogAPI } from '../services/api';
 import BlogCard from '../components/BlogCard';
@@ -18,7 +18,7 @@ const Home = () => {
   const [toast, setToast] = useState({ message: '', type: 'success' });
   const [deleteModal, setDeleteModal] = useState({ open: false, blogId: null });
 
-  const fetchBlogs = async () => {
+  const fetchBlogs = useCallback(async () => {
     setLoading(true);
     try {
       const params = {};
@@ -38,7 +38,7 @@ const Home = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchQuery, selectedCategory]);
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
@@ -46,7 +46,7 @@ const Home = () => {
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery, selectedCategory]);
+  }, [fetchBlogs]);
 
   const handleDeleteConfirm = async () => {
     if (!deleteModal.blogId) return;
@@ -65,7 +65,7 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="pb-12">
       {/* Toast feedback */}
       <Toast
         message={toast.message}
@@ -74,16 +74,12 @@ const Home = () => {
       />
 
       {/* Hero Banner Section */}
-      <section className="relative py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-        <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold mb-6 shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-          <span>Full-Stack Blog Platform</span>
-        </div>
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 max-w-3xl mx-auto leading-tight">
-          Explore Insights & <span className="bg-gradient-to-r from-brand-600 via-cyan-600 to-indigo-600 bg-clip-text text-transparent">Creative Ideas</span>
+      <section className="relative pt-12 pb-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 max-w-3xl mx-auto leading-tight">
+          Stories, Notes & <span className="bg-gradient-to-r from-brand-600 via-cyan-600 to-indigo-600 bg-clip-text text-transparent">Technical Writing</span>
         </h1>
-        <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          Discover original articles written by developers, designers, and tech creators across the world.
+        <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          Read and publish practical articles across engineering, design, and software development.
         </p>
 
         {/* Search & Action Toolbar */}
@@ -191,7 +187,7 @@ const Home = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
           <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center space-x-3 text-rose-600 mb-4">
               <AlertCircle className="w-6 h-6 shrink-0" />

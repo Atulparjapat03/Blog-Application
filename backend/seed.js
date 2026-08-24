@@ -36,36 +36,76 @@ const seedData = async () => {
     // Create seed blogs
     await Blog.create([
       {
-        title: 'Building Modern Full-Stack Web Applications with MERN Stack',
-        content: `Building scalable full-stack applications requires a clear separation of concerns, robust API architecture, and seamless user experiences.
+        title: 'Structuring REST APIs with Express, Mongoose, and JWT',
+        content: `When a full-stack application grows beyond a few endpoints, keeping routes, controllers, and auth guards separated saves hours of debugging later.
 
-In this guide, we explore how React, Express, MongoDB, and Tailwind CSS come together to form an exceptionally efficient tech stack.
+## Clean Layer Boundaries
 
-Key highlights include:
-1. RESTful API Design with Express
-2. JWT Authentication & Middleware Guards
-3. Mongo Mongoose Schema Modeling & Relationships
-4. Clean, dynamic UI styling with Tailwind CSS`,
+Instead of putting database queries inside route definitions, keep each layer focused on one responsibility:
+
+1. **Routes** map HTTP methods and URLs to middleware and controllers.
+2. **Middleware** verifies JWT tokens and attaches \`req.user\` before protected handlers run.
+3. **Controllers** validate inputs, enforce resource ownership, and return consistent status codes.
+4. **Models** define schema rules, indexes, and password hashing hooks.
+
+## Enforcing Resource Ownership
+
+Checking authentication alone is never enough for \`PUT\` or \`DELETE\` routes. Every mutation should verify that the signed-in user actually owns the document:
+
+\`\`\`javascript
+if (blog.author.toString() !== req.user._id.toString()) {
+  return res.status(403).json({
+    success: false,
+    message: 'Forbidden: you cannot modify another author\\'s post',
+  });
+}
+\`\`\`
+
+> Returning \`403 Forbidden\` for unauthorized ownership attempts keeps authorization predictable for both API clients and UI guards.`,
         category: 'Development',
         tags: ['react', 'express', 'mongodb', 'fullstack'],
         author: user1._id,
       },
       {
-        title: 'The Art of Glassmorphism and Modern Dark Mode UI Design',
-        content: `Glassmorphism has emerged as one of the most aesthetically pleasing design trends in web development.
+        title: 'Practical UI Hierarchy: Spacing, Contrast, and Readability',
+        content: `Good interface design rarely comes from adding more visual effects. Most readability gains come from consistent spacing, clear typography scale, and restrained color contrast.
 
-By utilizing backdrop-blur, subtle borders, and dynamic gradients, interfaces feel tactile, sleek, and high-end.
+## Three Principles That Hold Up
 
-In this article, we cover how to build reusable glass components using Tailwind CSS and CSS backdrop filters.`,
+- **Limit your palette:** Use neutral slate surfaces for reading areas and reserve accent colors for primary actions and active states.
+- **Give text room to breathe:** Long-form content reads best around 65–75 characters per line with generous line height.
+- **Keep card metadata predictable:** Placing category, read time, title, excerpt, and author in consistent positions helps readers scan lists quickly.
+
+## Light Surfaces Done Right
+
+Subtle \`1px\` borders paired with soft shadows separate cards from the page background without needing heavy gradients or blur effects.`,
         category: 'Design',
         tags: ['ui', 'css', 'tailwind', 'design'],
         author: user2._id,
       },
       {
-        title: 'Mastering Async JavaScript: Promises, Async/Await & Event Loops',
-        content: `Asynchronous programming is at the core of JavaScript's non-blocking I/O model.
+        title: 'Understanding the JavaScript Event Loop and Async/Await',
+        content: `JavaScript executes on a single main thread, yet Node.js servers and React apps handle thousands of concurrent operations smoothly. The key is how the call stack, microtask queue, and callback queue work together.
 
-Understanding how the microtask queue, call stack, and event loop interact is crucial for writing performant Node.js servers and responsive React interfaces.`,
+## Execution Order in Practice
+
+When an \`async\` function hits an \`await\`, execution pauses only for that function and resumes in the **microtask queue** once the promise settles:
+
+\`\`\`javascript
+console.log('1. Sync start');
+
+Promise.resolve().then(() => console.log('3. Microtask'));
+
+setTimeout(() => console.log('4. Macrotask'), 0);
+
+console.log('2. Sync end');
+\`\`\`
+
+## Key Takeaways
+
+- Synchronous code always finishes before queued microtasks run.
+- Microtasks (like \`Promise.then\` and \`await\` continuations) drain before the next timer or I/O callback.
+- Avoid blocking the call stack with heavy synchronous loops on your Express server.`,
         category: 'Technology',
         tags: ['javascript', 'async', 'nodejs'],
         author: user1._id,

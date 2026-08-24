@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, UserPlus, AlertCircle, Sparkles } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, UserPlus, AlertCircle, Feather } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Toast from '../components/Toast';
 
@@ -65,7 +65,7 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100vh-14rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <Toast
         message={toast.message}
         type={toast.type}
@@ -75,7 +75,7 @@ const Register = () => {
       <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl border border-slate-200 shadow-xl relative">
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-md shadow-brand-500/20">
-            <Sparkles className="w-6 h-6 text-white" />
+            <Feather className="w-6 h-6 text-white" />
           </div>
           <h2 className="text-2xl font-extrabold text-slate-900">Create Your Account</h2>
           <p className="text-xs text-slate-500 mt-1">Join Chronicle to publish and manage blog posts</p>

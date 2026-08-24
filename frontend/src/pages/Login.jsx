@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle, Sparkles } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle, Feather } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Toast from '../components/Toast';
 
@@ -51,7 +51,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100vh-14rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <Toast
         message={toast.message}
         type={toast.type}
@@ -62,7 +62,7 @@ const Login = () => {
         {/* Branding header */}
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-md shadow-brand-500/20">
-            <Sparkles className="w-6 h-6 text-white" />
+            <Feather className="w-6 h-6 text-white" />
           </div>
           <h2 className="text-2xl font-extrabold text-slate-900">Welcome Back</h2>
           <p className="text-xs text-slate-500 mt-1">Sign in to manage your blog posts and profile</p>

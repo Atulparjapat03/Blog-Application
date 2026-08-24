@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Mail, Calendar, BookOpen, PenSquare, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { blogAPI } from '../services/api';
+import { getWordCount } from '../utils/formatBlog';
 
 const Profile = () => {
   const { user } = useAuth();
   const [postCount, setPostCount] = useState(0);
+  const [totalWords, setTotalWords] = useState(0);
 
   useEffect(() => {
     const fetchUserStats = async () => {
@@ -14,7 +16,11 @@ const Profile = () => {
         try {
           const res = await blogAPI.getAll({ author: user._id });
           if (res.data.success) {
-            setPostCount(res.data.data.length);
+            const userBlogs = res.data.data;
+            setPostCount(userBlogs.length);
+            setTotalWords(
+              userBlogs.reduce((sum, blog) => sum + getWordCount(blog.content), 0)
+            );
           }
         } catch (err) {
           console.error('Error fetching user stats:', err);
@@ -43,10 +49,8 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
-      <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-md relative overflow-hidden">
-        {/* Decorative Background Glow */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-brand-50 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+    <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
+      <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-md relative">
 
         {/* Header Profile Section */}
         <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6 text-center sm:text-left">
@@ -82,8 +86,8 @@ const Profile = () => {
             <p className="text-xs text-slate-500 font-medium mt-1">Articles Published</p>
           </div>
           <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-            <p className="text-2xl font-extrabold text-emerald-600">Active</p>
-            <p className="text-xs text-slate-500 font-medium mt-1">Account Status</p>
+            <p className="text-2xl font-extrabold text-cyan-600">{totalWords.toLocaleString()}</p>
+            <p className="text-xs text-slate-500 font-medium mt-1">Words Published</p>
           </div>
         </div>
 

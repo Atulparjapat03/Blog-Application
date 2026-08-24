@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   PenSquare,
   BookOpen,
   User,
   LogOut,
-  Sparkles,
+  Feather,
   Menu,
   X,
   LayoutDashboard,
@@ -32,14 +32,14 @@ const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-3 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-500 to-cyan-500 flex items-center justify-center shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
-              <Sparkles className="w-5 h-5 text-white" />
+              <Feather className="w-5 h-5 text-white" />
             </div>
             <div>
               <span className="text-xl font-extrabold tracking-tight text-slate-900">
                 Chronicle
               </span>
-              <span className="block text-[10px] uppercase font-bold tracking-widest text-brand-600">
-                Blog Engine
+              <span className="block text-[10px] uppercase font-semibold tracking-widest text-slate-500">
+                Writing & Notes
               </span>
             </div>
           </Link>
