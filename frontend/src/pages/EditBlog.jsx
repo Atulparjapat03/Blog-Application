@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   Edit3,
@@ -9,10 +9,14 @@ import {
   Check,
   AlertCircle,
   ShieldAlert,
+  Eye,
+  FileEdit,
 } from 'lucide-react';
 import { blogAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Toast from '../components/Toast';
+import BlogContent from '../components/BlogContent';
+import { getWordCount, getReadTimeMinutes } from '../utils/formatBlog';
 
 const categories = ['Technology', 'Design', 'Development', 'Lifestyle', 'Tutorial', 'General'];
 
@@ -32,8 +36,13 @@ const EditBlog = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [notOwner, setNotOwner] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
   const [toast, setToast] = useState({ message: '', type: 'success' });
+
+  const wordCount = getWordCount(formData.content);
+  const readTimeMinutes = getReadTimeMinutes(formData.content);
 
   useEffect(() => {
     const fetchBlog = async () => {
@@ -61,7 +70,7 @@ const EditBlog = () => {
         }
       } catch (err) {
         console.error('Error loading blog for edit:', err);
-        setError('Could not fetch blog details for editing.');
+        setLoadError(err.response?.data?.message || 'Could not fetch blog details for editing.');
       } finally {
         setLoading(false);
       }
@@ -114,7 +123,7 @@ const EditBlog = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
           <div className="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
           <p className="text-slate-600 font-medium">Fetching article data...</p>
@@ -123,9 +132,28 @@ const EditBlog = () => {
     );
   }
 
+  if (loadError) {
+    return (
+      <div className="py-20 px-4 max-w-xl mx-auto text-center">
+        <div className="bg-white rounded-3xl p-10 border border-slate-200 shadow-md">
+          <AlertCircle className="w-16 h-16 text-rose-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">Post Unavailable</h2>
+          <p className="text-slate-600 text-sm mb-6">{loadError}</p>
+          <Link
+            to="/"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Return to Blogs</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (notOwner) {
     return (
-      <div className="min-h-screen py-20 px-4 max-w-xl mx-auto text-center">
+      <div className="py-20 px-4 max-w-xl mx-auto text-center">
         <div className="bg-white rounded-3xl p-10 border border-slate-200 shadow-md">
           <ShieldAlert className="w-16 h-16 text-rose-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-slate-900 mb-2">Access Denied</h2>
@@ -145,7 +173,7 @@ const EditBlog = () => {
   }
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
+    <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
       <Toast
         message={toast.message}
         type={toast.type}
@@ -250,19 +278,59 @@ const EditBlog = () => {
             />
           </div>
 
-          {/* Content Textarea */}
+          {/* Content Textarea / Preview */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
-              Article Content <span className="text-rose-500">*</span>
-            </label>
-            <textarea
-              name="content"
-              rows={12}
-              value={formData.content}
-              onChange={handleChange}
-              className="w-full p-4 rounded-xl glass-input text-sm leading-relaxed focus:ring-2 focus:ring-brand-500 transition font-sans resize-y"
-              required
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                Article Content <span className="text-rose-500">*</span>
+              </label>
+              <div className="flex items-center space-x-3">
+                <span className="text-xs text-slate-500 font-medium">
+                  {wordCount} words · {readTimeMinutes} min read
+                </span>
+                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode(false)}
+                    className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-md transition ${
+                      !previewMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <FileEdit className="w-3.5 h-3.5" />
+                    <span>Write</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode(true)}
+                    className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-md transition ${
+                      previewMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Preview</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {previewMode ? (
+              <div className="min-h-[296px] p-5 rounded-xl border border-slate-200 bg-slate-50/70">
+                {formData.content.trim() ? (
+                  <BlogContent content={formData.content} />
+                ) : (
+                  <p className="text-sm text-slate-400 italic">Nothing to preview yet.</p>
+                )}
+              </div>
+            ) : (
+              <textarea
+                name="content"
+                rows={12}
+                value={formData.content}
+                onChange={handleChange}
+                className="w-full p-4 rounded-xl glass-input text-sm leading-relaxed focus:ring-2 focus:ring-brand-500 transition font-sans resize-y"
+                required
+              />
+            )}
           </div>
 
           {/* Action Buttons */}

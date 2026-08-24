@@ -1,7 +1,7 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, Edit3, Trash2, ArrowRight, Tag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getBlogExcerpt, getReadTimeMinutes } from '../utils/formatBlog';
 
 const BlogCard = ({ blog, onDelete }) => {
   const { user } = useAuth();
@@ -9,8 +9,8 @@ const BlogCard = ({ blog, onDelete }) => {
   const authorId = blog.author?._id || blog.author;
   const isOwner = user && (user._id === authorId || user._id === authorId?.toString());
 
-  const wordCount = blog.content ? blog.content.trim().split(/\s+/).length : 0;
-  const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+  const readTimeMinutes = getReadTimeMinutes(blog.content);
+  const excerpt = getBlogExcerpt(blog.content);
 
   const formattedDate = new Date(blog.createdAt).toLocaleDateString('en-US', {
     month: 'short',
@@ -62,7 +62,7 @@ const BlogCard = ({ blog, onDelete }) => {
 
         {/* Content Excerpt */}
         <p className="text-slate-600 text-sm line-clamp-3 leading-relaxed">
-          {blog.content}
+          {excerpt}
         </p>
 
         {/* Tags */}
@@ -77,6 +77,11 @@ const BlogCard = ({ blog, onDelete }) => {
                 {tag}
               </span>
             ))}
+            {blog.tags.length > 3 && (
+              <span className="inline-flex items-center text-xs text-slate-500 px-1.5 py-0.5">
+                +{blog.tags.length - 3}
+              </span>
+            )}
           </div>
         )}
       </div>

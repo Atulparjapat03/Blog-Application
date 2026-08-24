@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,6 +14,8 @@ import {
 import { blogAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Toast from '../components/Toast';
+import BlogContent from '../components/BlogContent';
+import { getWordCount, getReadTimeMinutes } from '../utils/formatBlog';
 
 const BlogDetails = () => {
   const { id } = useParams();
@@ -26,6 +28,7 @@ const BlogDetails = () => {
   const [toast, setToast] = useState({ message: '', type: 'success' });
   const [deleteModal, setDeleteModal] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     const fetchBlog = async () => {
@@ -34,6 +37,7 @@ const BlogDetails = () => {
         const res = await blogAPI.getById(id);
         if (res.data.success) {
           setBlog(res.data.data);
+          setImageError(false);
         }
       } catch (err) {
         console.error('Error fetching blog details:', err);
@@ -72,8 +76,8 @@ const BlogDetails = () => {
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const wordCount = blog?.content ? blog.content.trim().split(/\s+/).length : 0;
-  const readTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+  const wordCount = getWordCount(blog?.content);
+  const readTimeMinutes = getReadTimeMinutes(blog?.content);
 
   const formattedDate = blog
     ? new Date(blog.createdAt).toLocaleDateString('en-US', {
@@ -96,7 +100,7 @@ const BlogDetails = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
           <div className="w-12 h-12 border-4 border-brand-600 border-t-transparent rounded-full animate-spin"></div>
           <p className="text-slate-600 font-medium">Loading post...</p>
@@ -107,7 +111,7 @@ const BlogDetails = () => {
 
   if (error || !blog) {
     return (
-      <div className="min-h-screen py-20 px-4 max-w-xl mx-auto text-center">
+      <div className="py-20 px-4 max-w-xl mx-auto text-center">
         <div className="bg-white rounded-3xl p-10 border border-slate-200 shadow-md">
           <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-slate-900 mb-2">Post Not Found</h2>
@@ -125,7 +129,7 @@ const BlogDetails = () => {
   }
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+    <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
       <Toast
         message={toast.message}
         type={toast.type}
@@ -145,7 +149,7 @@ const BlogDetails = () => {
         <div className="flex items-center space-x-3">
           <button
             onClick={handleShare}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200 transition shadow-xs"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200 transition shadow-sm"
           >
             {copied ? (
               <>
@@ -220,19 +224,20 @@ const BlogDetails = () => {
         </div>
 
         {/* Cover Image if present */}
-        {blog.coverImage && (
+        {blog.coverImage && !imageError && (
           <div className="mt-8 rounded-2xl overflow-hidden border border-slate-200">
             <img
               src={blog.coverImage}
               alt={blog.title}
+              onError={() => setImageError(true)}
               className="w-full h-auto max-h-[450px] object-cover"
             />
           </div>
         )}
 
         {/* Content Body */}
-        <div className="mt-10 text-slate-800 leading-relaxed text-base sm:text-lg space-y-6 whitespace-pre-wrap font-sans">
-          {blog.content}
+        <div className="mt-10 pt-2">
+          <BlogContent content={blog.content} />
         </div>
 
         {/* Tags Footer */}
@@ -255,7 +260,7 @@ const BlogDetails = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
           <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center space-x-3 text-rose-600 mb-4">
               <AlertCircle className="w-6 h-6 shrink-0" />

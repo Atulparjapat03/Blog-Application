@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   PenSquare,
@@ -6,11 +6,15 @@ import {
   Tag,
   Folder,
   Image as ImageIcon,
-  Sparkles,
+  Send,
   AlertCircle,
+  Eye,
+  FileEdit,
 } from 'lucide-react';
 import { blogAPI } from '../services/api';
 import Toast from '../components/Toast';
+import BlogContent from '../components/BlogContent';
+import { getWordCount, getReadTimeMinutes } from '../utils/formatBlog';
 
 const categories = ['Technology', 'Design', 'Development', 'Lifestyle', 'Tutorial', 'General'];
 
@@ -27,11 +31,11 @@ const CreateBlog = () => {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [previewMode, setPreviewMode] = useState(false);
   const [toast, setToast] = useState({ message: '', type: 'success' });
 
-  const wordCount = formData.content.trim()
-    ? formData.content.trim().split(/\s+/).length
-    : 0;
+  const wordCount = getWordCount(formData.content);
+  const readTimeMinutes = getReadTimeMinutes(formData.content);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -81,7 +85,7 @@ const CreateBlog = () => {
   };
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
+    <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
       <Toast
         message={toast.message}
         type={toast.type}
@@ -108,7 +112,7 @@ const CreateBlog = () => {
           </div>
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900">Create Blog Post</h1>
-            <p className="text-xs text-slate-500">Share your story and technical insights with the community</p>
+            <p className="text-xs text-slate-500">Supports plain text or Markdown formatting (headings, lists, code)</p>
           </div>
         </div>
 
@@ -130,7 +134,7 @@ const CreateBlog = () => {
               name="title"
               value={formData.title}
               onChange={handleChange}
-              placeholder="e.g. Mastered Modern Full-Stack Development with React & Node.js"
+              placeholder="e.g. Designing Clean REST APIs with Express and MongoDB"
               className="w-full px-4 py-3 rounded-xl glass-input text-base font-semibold placeholder-slate-400 focus:ring-2 focus:ring-brand-500 transition"
               required
             />
@@ -189,25 +193,60 @@ const CreateBlog = () => {
             />
           </div>
 
-          {/* Content Textarea */}
+          {/* Content Textarea / Preview */}
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                 Article Content <span className="text-rose-500">*</span>
               </label>
-              <span className="text-xs text-slate-500 font-medium">
-                {wordCount} words | {formData.content.length} characters
-              </span>
+              <div className="flex items-center space-x-3">
+                <span className="text-xs text-slate-500 font-medium">
+                  {wordCount} words · {readTimeMinutes} min read
+                </span>
+                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode(false)}
+                    className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-md transition ${
+                      !previewMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <FileEdit className="w-3.5 h-3.5" />
+                    <span>Write</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode(true)}
+                    className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-md transition ${
+                      previewMode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Preview</span>
+                  </button>
+                </div>
+              </div>
             </div>
-            <textarea
-              name="content"
-              rows={12}
-              value={formData.content}
-              onChange={handleChange}
-              placeholder="Write your article content here..."
-              className="w-full p-4 rounded-xl glass-input text-sm leading-relaxed placeholder-slate-400 focus:ring-2 focus:ring-brand-500 transition font-sans resize-y"
-              required
-            />
+
+            {previewMode ? (
+              <div className="min-h-[296px] p-5 rounded-xl border border-slate-200 bg-slate-50/70">
+                {formData.content.trim() ? (
+                  <BlogContent content={formData.content} />
+                ) : (
+                  <p className="text-sm text-slate-400 italic">Nothing to preview yet.</p>
+                )}
+              </div>
+            ) : (
+              <textarea
+                name="content"
+                rows={12}
+                value={formData.content}
+                onChange={handleChange}
+                placeholder="Write your article here. Use ## for headings, - or 1. for lists, and ``` for code blocks..."
+                className="w-full p-4 rounded-xl glass-input text-sm leading-relaxed placeholder-slate-400 focus:ring-2 focus:ring-brand-500 transition font-sans resize-y"
+                required
+              />
+            )}
           </div>
 
           {/* Action Buttons */}
@@ -227,7 +266,7 @@ const CreateBlog = () => {
                 <span>Publishing Post...</span>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" />
+                  <Send className="w-4 h-4" />
                   <span>Publish Article</span>
                 </>
               )}
