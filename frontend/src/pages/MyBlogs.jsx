@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -21,7 +21,7 @@ const MyBlogs = () => {
   const [toast, setToast] = useState({ message: '', type: 'success' });
   const [deleteModal, setDeleteModal] = useState({ open: false, blogId: null });
 
-  const fetchMyBlogs = async () => {
+  const fetchMyBlogs = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     try {
@@ -35,11 +35,11 @@ const MyBlogs = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     fetchMyBlogs();
-  }, [user]);
+  }, [fetchMyBlogs]);
 
   const handleDeleteConfirm = async () => {
     if (!deleteModal.blogId) return;
@@ -62,7 +62,7 @@ const MyBlogs = () => {
   }, 0);
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <Toast
         message={toast.message}
         type={toast.type}
@@ -92,7 +92,7 @@ const MyBlogs = () => {
 
       {/* Dashboard Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-xs">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Articles</p>
             <p className="text-3xl font-extrabold text-slate-900 mt-1">{blogs.length}</p>
@@ -102,7 +102,7 @@ const MyBlogs = () => {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-xs">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Words Written</p>
             <p className="text-3xl font-extrabold text-cyan-600 mt-1">{totalWords.toLocaleString()}</p>
@@ -112,7 +112,7 @@ const MyBlogs = () => {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-xs">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Author Account</p>
             <p className="text-sm font-bold text-slate-900 mt-2 truncate max-w-[180px]">{user?.name}</p>
@@ -157,7 +157,7 @@ const MyBlogs = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
           <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full shadow-2xl">
             <div className="flex items-center space-x-3 text-rose-600 mb-4">
               <AlertCircle className="w-6 h-6 shrink-0" />

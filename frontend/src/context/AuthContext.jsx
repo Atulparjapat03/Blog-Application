@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { authAPI } from '../services/api';
 
 const AuthContext = createContext();
@@ -8,10 +8,16 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('blog_token') || null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const skipVerifyRef = useRef(false);
 
-  // Check auth state on initial mount
+  // Check auth state on initial mount or external token change
   useEffect(() => {
     const loadUser = async () => {
+      if (skipVerifyRef.current) {
+        skipVerifyRef.current = false;
+        setLoading(false);
+        return;
+      }
       if (token) {
         try {
           const res = await authAPI.getMe();
@@ -36,6 +42,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await authAPI.login({ email, password });
       if (res.data.success) {
+        skipVerifyRef.current = true;
         localStorage.setItem('blog_token', res.data.token);
         setToken(res.data.token);
         setUser(res.data.user);
@@ -53,6 +60,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await authAPI.register({ name, email, password, confirmPassword });
       if (res.data.success) {
+        skipVerifyRef.current = true;
         localStorage.setItem('blog_token', res.data.token);
         setToken(res.data.token);
         setUser(res.data.user);
@@ -89,6 +97,7 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

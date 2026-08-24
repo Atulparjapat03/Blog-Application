@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, FileQuestion } from 'lucide-react';
 
@@ -6,7 +5,7 @@ const NotFound = () => {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-16 text-center">
       <div className="bg-white p-10 sm:p-14 rounded-3xl border border-slate-200 max-w-lg w-full shadow-xl relative">
-        <div className="w-20 h-20 bg-brand-50 border border-brand-200 text-brand-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xs">
+        <div className="w-20 h-20 bg-brand-50 border border-brand-200 text-brand-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-sm">
           <FileQuestion className="w-10 h-10" />
         </div>
         <h1 className="text-7xl font-extrabold bg-gradient-to-r from-slate-900 via-brand-600 to-indigo-600 bg-clip-text text-transparent tracking-tight">
