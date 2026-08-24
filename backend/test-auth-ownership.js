@@ -1,4 +1,5 @@
 const http = require('http');
+const assert = require('assert');
 const app = require('./server');
 const connectDB = require('./config/db');
 const User = require('./models/User');
@@ -64,7 +65,9 @@ const runTests = async () => {
         }
       );
       console.log('User A Registration Status (Expect 201):', regUserA.status);
+      assert.strictEqual(regUserA.status, 201, 'User A registration should return 201');
       const tokenA = regUserA.data.token;
+      assert.ok(tokenA, 'User A token should be present');
 
       const regUserB = await makeRequest(
         {
@@ -82,7 +85,9 @@ const runTests = async () => {
         }
       );
       console.log('User B Registration Status (Expect 201):', regUserB.status);
+      assert.strictEqual(regUserB.status, 201, 'User B registration should return 201');
       const tokenB = regUserB.data.token;
+      assert.ok(tokenB, 'User B token should be present');
 
       console.log('\n--- 2. Testing Read Blogs Authorization (Unauthenticated vs Authenticated) ---');
       const unauthReadRes = await makeRequest({
@@ -92,6 +97,7 @@ const runTests = async () => {
         method: 'GET',
       });
       console.log('Unauthenticated Read Status (Expect 401 Unauthorized):', unauthReadRes.status);
+      assert.strictEqual(unauthReadRes.status, 401, 'Unauthenticated read should return 401');
 
       const authReadRes = await makeRequest({
         hostname: 'localhost',
@@ -103,6 +109,7 @@ const runTests = async () => {
         },
       });
       console.log('Authenticated Read Status (Expect 200 OK):', authReadRes.status);
+      assert.strictEqual(authReadRes.status, 200, 'Authenticated read should return 200');
 
       console.log('\n--- 3. Testing Blog Creation by User A ---');
       const createBlogRes = await makeRequest(
@@ -124,6 +131,7 @@ const runTests = async () => {
         }
       );
       console.log('Blog Creation Status (Expect 201):', createBlogRes.status);
+      assert.strictEqual(createBlogRes.status, 201, 'Blog creation should return 201');
       const blogId = createBlogRes.data.data._id;
       console.log('Created Blog ID:', blogId);
 
@@ -144,6 +152,7 @@ const runTests = async () => {
         }
       );
       console.log('User B Edit Attempt Status (Expect 403 Forbidden):', editAttemptByB.status);
+      assert.strictEqual(editAttemptByB.status, 403, 'Unauthorized edit should return 403');
 
       console.log('\n--- 5. Testing Ownership Security (User B attempts to delete User A post) ---');
       const deleteAttemptByB = await makeRequest({
@@ -157,6 +166,7 @@ const runTests = async () => {
         },
       });
       console.log('User B Delete Attempt Status (Expect 403 Forbidden):', deleteAttemptByB.status);
+      assert.strictEqual(deleteAttemptByB.status, 403, 'Unauthorized delete should return 403');
 
       console.log('\n--- 6. Testing Authorized Update by User A (Owner) ---');
       const editByA = await makeRequest(
@@ -175,6 +185,7 @@ const runTests = async () => {
         }
       );
       console.log('User A Update Status (Expect 200):', editByA.status);
+      assert.strictEqual(editByA.status, 200, 'Owner update should return 200');
 
       console.log('\n--- 7. Testing Authorized Delete by User A (Owner) ---');
       const deleteByA = await makeRequest({
@@ -188,6 +199,9 @@ const runTests = async () => {
         },
       });
       console.log('User A Delete Status (Expect 200):', deleteByA.status);
+      assert.strictEqual(deleteByA.status, 200, 'Owner delete should return 200');
+
+      await User.deleteMany({ email: { $in: [emailA, emailB] } });
 
       console.log('\n==================================================');
       console.log('✅ ALL INTEGRATION & AUTHORIZATION TESTS PASSED PERFECTLY!');

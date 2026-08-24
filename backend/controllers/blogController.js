@@ -1,4 +1,7 @@
+const mongoose = require('mongoose');
 const Blog = require('../models/Blog');
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // @desc    Get all blog posts with search & category filters
 // @route   GET /api/blogs
@@ -13,14 +16,21 @@ const getAllBlogs = async (req, res) => {
     }
 
     if (author) {
+      if (!mongoose.Types.ObjectId.isValid(author)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid author ID format',
+        });
+      }
       query.author = author;
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { content: { $regex: search, $options: 'i' } },
-        { tags: { $regex: search, $options: 'i' } },
+        { title: { $regex: safeSearch, $options: 'i' } },
+        { content: { $regex: safeSearch, $options: 'i' } },
+        { tags: { $regex: safeSearch, $options: 'i' } },
       ];
     }
 
@@ -65,7 +75,7 @@ const getBlogById = async (req, res) => {
     });
   } catch (error) {
     console.error('Error in getBlogById:', error);
-    if (error.kind === 'ObjectId') {
+    if (error.name === 'CastError' || error.kind === 'ObjectId') {
       return res.status(404).json({
         success: false,
         message: 'Blog post not found (Invalid ID format)',
@@ -119,6 +129,13 @@ const createBlog = async (req, res) => {
     });
   } catch (error) {
     console.error('Error in createBlog:', error);
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map((val) => val.message);
+      return res.status(400).json({
+        success: false,
+        message: messages.join(', '),
+      });
+    }
     return res.status(500).json({
       success: false,
       message: error.message || 'Server error creating blog',
@@ -150,8 +167,24 @@ const updateBlog = async (req, res) => {
 
     const { title, content, category, tags, coverImage } = req.body;
 
-    if (title) blog.title = title;
-    if (content) blog.content = content;
+    if (title !== undefined) {
+      if (!title.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Blog title cannot be empty',
+        });
+      }
+      blog.title = title.trim();
+    }
+    if (content !== undefined) {
+      if (!content.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Blog content cannot be empty',
+        });
+      }
+      blog.content = content;
+    }
     if (category) blog.category = category;
     if (coverImage !== undefined) blog.coverImage = coverImage;
 
@@ -176,7 +209,14 @@ const updateBlog = async (req, res) => {
     });
   } catch (error) {
     console.error('Error in updateBlog:', error);
-    if (error.kind === 'ObjectId') {
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map((val) => val.message);
+      return res.status(400).json({
+        success: false,
+        message: messages.join(', '),
+      });
+    }
+    if (error.name === 'CastError' || error.kind === 'ObjectId') {
       return res.status(404).json({
         success: false,
         message: 'Blog post not found (Invalid ID format)',
@@ -220,7 +260,7 @@ const deleteBlog = async (req, res) => {
     });
   } catch (error) {
     console.error('Error in deleteBlog:', error);
-    if (error.kind === 'ObjectId') {
+    if (error.name === 'CastError' || error.kind === 'ObjectId') {
       return res.status(404).json({
         success: false,
         message: 'Blog post not found (Invalid ID format)',

@@ -68,7 +68,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-// Start server after Database connection is established
+// Start server after Database connection is established when run directly
 const startServer = async () => {
   await connectDB();
   if (process.env.NODE_ENV !== 'test') {
@@ -78,6 +78,8 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
 
 module.exports = app;
